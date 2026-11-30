@@ -1,0 +1,79 @@
+{% load static %}
+<!doctype html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Thư viện trực tuyến{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script defer src="{% static 'js/site.js' %}"></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="shell">
+    <aside id="nav">
+        <a class="brand" href="{% url 'dashboard' %}"><i class="bi bi-book-half"></i> Thư viện trực tuyến</a>
+        <nav>
+            {% if user.library_staff %}
+            <a href="{% url 'dashboard' %}"><i class="bi bi-grid"></i> Tổng quan</a>
+            {% endif %}
+            <a href="{% url 'books' %}"><i class="bi bi-book"></i> Danh mục sách</a>
+            <a href="{% url 'loans' %}"><i class="bi bi-arrow-left-right"></i> Mượn và trả</a>
+            {% if user.library_staff %}
+            <a href="{% url 'copies' %}"><i class="bi bi-upc-scan"></i> Bản sao</a>
+            <a href="{% url 'users' %}"><i class="bi bi-people"></i> Tài khoản</a>
+            {% endif %}
+            {% if user.library_admin %}
+            <a href="{% url 'resources' 'authors' %}">Tác giả</a>
+            <a href="{% url 'resources' 'categories' %}">Thể loại</a>
+            <a href="{% url 'resources' 'publishers' %}">Nhà xuất bản</a>
+            <a href="{% url 'policy' %}">Quy định</a>
+            <a href="{% url 'testing' %}"><i class="bi bi-clipboard-check"></i> Kiểm thử</a>
+            {% endif %}
+            <a href="{% url 'notifications' %}"><i class="bi bi-bell"></i> Thông báo</a>
+            <a href="{% url 'activity' %}"><i class="bi bi-clock-history"></i> Nhật ký</a>
+        </nav>
+    </aside>
+    <div>
+        <header>
+            <button type="button" class="btn btn-outline-secondary d-lg-none" data-nav aria-controls="nav" aria-expanded="false" aria-label="Điều hướng">
+                <i class="bi bi-list"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-theme aria-label="Đổi màu giao diện">
+                <i class="bi bi-moon"></i>
+            </button>
+            <a href="{% url 'profile' %}">
+                {{ user.get_full_name|default:user.username }}
+            </a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-secondary" data-testid="logout">Đăng xuất</button>
+            </form>
+        </header>
+{% endif %}
+        <main class="{% if user.is_authenticated %}content{% else %}auth{% endif %}">
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                {% for message in messages %}
+                <div class="toast show {% if message.tags == 'error' %}text-bg-danger{% else %}text-bg-success{% endif %}" role="status">
+                    <div class="d-flex">
+                        <div class="toast-body">{{ message }}</div>
+                        <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% block content %}{% endblock %}
+        </main>
+{% if user.is_authenticated %}
+    </div>
+</div>
+{% endif %}
+<div data-loading class="loading" role="status" hidden>
+    <span class="spinner-border spinner-border-sm"></span> Đang xử lý
+</div>
+</body>
+</html>

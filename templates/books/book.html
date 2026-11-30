@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% block content %}<a class="btn btn-outline-secondary mb-3" href="{% url 'books' %}">← Danh
+    mục sách</a>
+<section class="panel">
+    <div class="d-flex gap-4 flex-wrap">{% if book.cover %}<img class="large-cover" src="{{ book.cover.url }}"
+            alt="Bìa {{ book.title }}">{% endif %}<div>
+            <h1 data-testid="book-title">{{ book.title }}</h1>
+            <p class="text-body-secondary">{{ book.authors.all|join:', ' }}</p>
+            <dl class="row">
+                <dt class="col-6">Mã sách</dt>
+                <dd class="col-6">{{ book.code }}</dd>
+                <dt class="col-6">ISBN</dt>
+                <dd class="col-6">{{ book.isbn }}</dd>
+                <dt class="col-6">Thể loại</dt>
+                <dd class="col-6">{{ book.category }}</dd>
+                <dt class="col-6">Nhà xuất bản</dt>
+                <dd class="col-6">{{ book.publisher }}</dd>
+                <dt class="col-6">Năm</dt>
+                <dd class="col-6">{{ book.year }}</dd>
+                <dt class="col-6">Vị trí kệ</dt>
+                <dd class="col-6">{{ book.shelf }}</dd>
+                <dt class="col-6">Có thể mượn</dt>
+                <dd class="col-6">{{ available }}</dd>
+                <dt class="col-6">Tổng bản sao</dt>
+                <dd class="col-6">{{ book.copies.count }}</dd>
+                <dt class="col-6">Ngày tạo</dt>
+                <dd class="col-6">{{ book.created_at|date:'d/m/Y' }}</dd>
+                <dt class="col-6">Cập nhật</dt>
+                <dd class="col-6">{{ book.updated_at|date:'d/m/Y' }}</dd>
+            </dl>{{ book.description|linebreaks }}<div class="d-flex gap-2">
+                {% if user.library_staff %}<a class="btn btn-primary" href="{% url 'book-edit' book.pk %}"
+                    data-form-modal>Sửa sách</a><button class="btn btn-outline-danger" data-bs-toggle="modal"
+                    data-bs-target="#archive">{% if book.archived %}Khôi phục{% else %}Xóa mềm{% endif %}</button>
+                {% elif available %}<form method="post" action="{% url 'loan-request' book.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" data-testid="borrow-request">Đăng ký mượn</button></form>{% endif %}</div>
+        </div>
+    </div>
+</section>
+{% if user.library_staff %}<div class="modal fade" id="archive" tabindex="-1" aria-labelledby="archive-title">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" action="{% url 'book-archive' book.pk %}">{% csrf_token %}<div
+                class="modal-header">
+                <h2 class="modal-title" id="archive-title">Xác nhận {% if book.archived %}khôi phục{% else %}xóa mềm{% endif %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal"
+                    aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">{{ book.title }}</div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Xác nhận</button></div>
+        </form>
+    </div>
+</div>{% endif %}{% endblock %}

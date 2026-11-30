@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Danh mục sách{% endblock %}
+{% block content %}
+<div class="heading">
+    <h1>Danh mục sách</h1>
+    {% if user.library_staff %}
+    <a class="btn btn-primary" href="{% url 'book-add' %}" data-form-modal>Thêm sách</a>
+    {% endif %}
+</div>
+<section class="panel">
+    <form class="filters">
+        <input type="search" class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Tên sách hoặc ISBN" aria-label="Tên sách hoặc ISBN" data-testid="book-search">
+        <select class="form-select" name="author" aria-label="Tác giả">
+            <option value="">Tất cả tác giả</option>
+            {% for item in authors %}
+            <option value="{{ item.pk }}" {% if request.GET.author == item.pk|stringformat:'s' %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <select class="form-select" name="category" aria-label="Thể loại">
+            <option value="">Tất cả thể loại</option>
+            {% for item in categories %}
+            <option value="{{ item.pk }}" {% if request.GET.category == item.pk|stringformat:'s' %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <select class="form-select" name="status" aria-label="Trạng thái">
+            <option value="">Tất cả trạng thái</option>
+            <option value="available" {% if request.GET.status == 'available' %}selected{% endif %}>Khả dụng</option>
+            <option value="unavailable" {% if request.GET.status == 'unavailable' %}selected{% endif %}>Hết bản sao</option>
+            {% if user.library_staff %}
+            <option value="archived" {% if request.GET.status == 'archived' %}selected{% endif %}>Đã lưu trữ</option>
+            {% endif %}
+        </select>
+        <button class="btn btn-primary" data-testid="search-submit">Tìm</button>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Đầu sách</th><th>ISBN</th><th>Thể loại</th><th>Khả dụng</th></tr></thead>
+            <tbody>
+            {% for book in page %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if book.cover %}
+                        <img class="cover" src="{{ book.cover.url }}" alt="">
+                        {% else %}
+                        <i class="bi bi-book text-primary"></i>
+                        {% endif %}
+                        <div>
+                            <a class="fw-semibold" href="{% url 'book' book.pk %}" data-testid="book-{{ book.pk }}">
+                                {{ book.title }}
+                            </a>
+                            <div class="small text-body-secondary">{{ book.authors.all|join:', ' }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ book.isbn }}</td>
+                <td>{{ book.category }}</td>
+                <td>
+                    {% if book.archived %}
+                    <span class="badge text-bg-secondary">Đã lưu trữ</span>
+                    {% else %}
+                    <span class="badge {% if book.available %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                        {{ book.available }} / {{ book.total }}
+                    </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Không tìm thấy sách phù hợp.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'pagination.html' %}
+</section>
+{% endblock %}
